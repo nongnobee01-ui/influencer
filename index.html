@@ -46,10 +46,10 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .brand{display:flex;align-items:center;gap:16px;margin-bottom:14px}.brand img{width:56px;height:56px;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff}.brand span{color:#b9c6e6;font-size:15px;line-height:1.3}
 .top h1{font-size:clamp(28px,4.2vw,46px);font-weight:700;max-width:22ch}
 .top p.sub{color:#b9c6e6;margin:10px 0 0;max-width:62ch}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#2a3a66;margin-top:28px;border:1px solid #2a3a66;border-radius:10px;overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;gap:1px;background:#2a3a66;margin-top:28px;border:1px solid #2a3a66;border-radius:10px;overflow:hidden}
 .kpi{background:var(--navy);padding:16px 18px}
 .kpi b{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 Anuphan,sans-serif}
-.kpi span{color:#b9c6e6;font-size:14px}
+.kpi span{color:#fff;font-size:15px;display:block}.kpi small{display:block;color:#b9c6e6;font-size:13px;margin-top:2px}
 .vtabs{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}.vtabs a{color:#dfe6f7;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font:600 17px Anuphan,sans-serif;background:#1b2d5c;min-height:44px}.vtabs a b{font-weight:500;opacity:.75;font-size:14px}.vtabs a.on{background:var(--bg);color:var(--ink)}
 body.vb .tools,body.vb main,body.vb #sum{display:none}body:not(.vb) #blocks{display:none}
 .ribbon{height:6px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 22px);opacity:.18;margin-top:24px}
@@ -245,11 +245,12 @@ function prep(p){p.tot=PK.reduce((a,k)=>a+(p.s[k]?.n||0),0);if(!p.duty.length)p.
 const ini=n=>{const w=n.replace(/^(\S*\.)+\s*/,'').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'').trim();return (w[0]||'?')};
 
 function kpis(){
-  const withS=D.filter(p=>Object.keys(p.s).length).length,reach=D.reduce((a,p)=>a+p.tot,0);
-  const reg=D.filter(p=>p.reg==='ลงทะเบียนแล้ว').length,tr=D.filter(p=>p.tr==='มาอบรม').length,work=D.filter(p=>!p.duty.includes('none')&&!p.duty.includes('tbd')).length;
-  $('kpis').innerHTML=[[D.length,'รายชื่อทั้งหมด'],[withS,'มีช่องโซเชียล'],[short(reach),'ยอดผู้ติดตามรวม'],[reg,'ลงทะเบียนปฏิบัติงานแล้ว'],[tr,'มาอบรม'],[work,'มีวันปฏิบัติงาน']]
-    .map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('');
+  const reach=D.reduce((a,p)=>a+p.tot,0),ch=D.reduce((a,p)=>a+PK.filter(k=>p.s[k]).length,0);
+  const big=n=>n>=1e6?(n/1e6).toFixed(1)+'M':short(n);
+  $('kpis').innerHTML=[[big(reach),'ยอดผู้ติดตามรวม',fmt(reach)+' คน'],[fmt(ch),'จำนวนช่องโซเชียล',PK.map(k=>PL[k]+' '+D.filter(p=>p.s[k]).length).join(' · ')]]
+    .map(([v,l,s])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span><small>${esc(s)}</small></div>`).join('');
 }
+
 function bars(el,rows,key,valFmt){
   const max=Math.max(...rows.map(r=>r.v),1);
   $(el).innerHTML=rows.map(r=>`<button type="button" class="bar${F[key]===r.k?' on':''}" data-k="${esc(r.k)}" data-f="${key}"><span class="lbl" title="${esc(r.l)}">${esc(r.l)}</span><span class="trk"><span class="fil" style="width:${(r.v/max*100).toFixed(1)}%"></span></span><span class="val num">${valFmt(r)}</span></button>`).join('');
