@@ -65,7 +65,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .bar:hover{background:var(--soft)}.bar.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
 .bar .lbl{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .trk{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
-.bar .fil{height:100%;background:var(--acc);border-radius:6px}
+.bar .fil{display:block;height:100%;background:var(--acc);border-radius:6px}
 .bar .val{font-size:14px;color:var(--mut);text-align:end}
 .bar .val b{color:var(--ink);font-weight:600}
 .top10{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:t}
@@ -75,12 +75,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .top10 button::before{content:counter(t);color:var(--mut);font-weight:600}
 .top10 small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-<section class="band" style="padding-bottom:8px"><div class="wrap ledger">
-  <div class="card"><h2>ยอดผู้ติดตามตามแพลตฟอร์ม</h2><p class="hint">แตะแถวเพื่อกรองเฉพาะคนที่มีช่องนั้น</p><div class="bars" id="plat"></div></div>
-  <div class="card"><h2>วันปฏิบัติงาน</h2><p class="hint">จำนวนคนตามช่วงที่ได้รับมอบ · แตะเพื่อกรอง</p><div class="bars" id="duty"></div></div>
-  <div class="card"><h2>หน่วยที่ส่งตัว</h2><p class="hint">จำนวนคน และยอดผู้ติดตามรวม</p><div class="bars" id="byu"></div></div>
-  <div class="card"><h2>10 อันดับยอดผู้ติดตามรวมสูงสุด</h2><p class="hint">รวมทุกแพลตฟอร์ม · แตะเพื่อดูรายละเอียด</p><ol class="top10" id="top"></ol></div>
-</div></section>
+
 
 <style>
 .tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
@@ -157,6 +152,12 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
   <p class="count" id="count"></p>
   <div id="list"><p class="empty">กำลังโหลดข้อมูล…</p></div>
 </div></main>
+<section class="band" style="padding-top:8px"><div class="wrap"><h2 style="font-size:24px;margin-bottom:14px">สรุปภาพรวม</h2></div><div class="wrap ledger">
+  <div class="card"><h2>ยอดผู้ติดตามตามแพลตฟอร์ม</h2><p class="hint">แตะแถวเพื่อกรองเฉพาะคนที่มีช่องนั้น</p><div class="bars" id="plat"></div></div>
+  <div class="card"><h2>วันปฏิบัติงาน</h2><p class="hint">จำนวนคนตามช่วงที่ได้รับมอบ · แตะเพื่อกรอง</p><div class="bars" id="duty"></div></div>
+  <div class="card"><h2>หน่วยที่ส่งตัว</h2><p class="hint">จำนวนคน และยอดผู้ติดตามรวม</p><div class="bars" id="byu"></div></div>
+  <div class="card"><h2>10 อันดับยอดผู้ติดตามรวมสูงสุด</h2><p class="hint">รวมทุกแพลตฟอร์ม · แตะเพื่อดูรายละเอียด</p><ol class="top10" id="top"></ol></div>
+</div></section>
 
 <style>
 dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -250,7 +251,7 @@ function open(id){
   $('dlg').showModal();
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-f]');if(b){const k=b.dataset.f;F[k]=F[k]===b.dataset.k?'':b.dataset.k;render();if(F[k])$('count').scrollIntoView({behavior:'smooth'});return}
+  const b=e.target.closest('[data-f]');if(b){const k=b.dataset.f;F[k]=F[k]===b.dataset.k?'':b.dataset.k;render();if(F[k])$('chips').scrollIntoView({behavior:'smooth',block:'center'});return}
   const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='all')F={plat:'',duty:'',by:''};else F[c.dataset.clr]='';render();return}
   const gb=e.target.closest('[data-g]');if(gb){V.g=gb.dataset.g;render();return}
   const vb=e.target.closest('[data-v]');if(vb){V.v=vb.dataset.v;render();return}
