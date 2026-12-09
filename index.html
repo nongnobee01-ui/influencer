@@ -128,7 +128,8 @@ body.vb .tools,body.vb main,body.vb #sum{display:none}body:not(.vb) #blocks{disp
 .lgrid h4{font:600 13px Sarabun,sans-serif;color:var(--mut);margin:8px 0 2px}
 .lgrid button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;padding:6px 0;text-align:start;cursor:pointer;min-height:44px;font-size:15px}
 .lgrid .av,.pin.ld{background:#fff6d6;color:#7a5a00}.lgrid .av{width:36px;height:36px;font-size:14px;border:2px solid #c9a227}
-.pin.ld{border-color:#c9a227;border-style:double;border-width:4px}
+.pin.ld{border-color:#c9a227;border-width:3px;width:clamp(26px,6.4cqw,42px);height:clamp(26px,6.4cqw,42px)}
+.lgl{position:absolute;transform:translate(-50%,-50%);background:#c9a227;color:#1b1b1b;font:700 clamp(10px,2cqw,13px) Sarabun,sans-serif;padding:2px 8px;border-radius:6px;white-space:nowrap;z-index:2}
 </style>
 <section class="band" id="blocks"><div class="wrap">
   <div class="daybar" id="daybar" role="group" aria-label="เลือกวัน"></div>
@@ -370,9 +371,9 @@ const PATH={'Blk A':[[195,300],[205,370],[220,450],[240,520],[300,515],[395,488]
 function along(pts,t){const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}let s=t*tot;for(let i=0;i<L.length;i++){if(s<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,s/L[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}s-=L[i]}return pts[0]}
 const lini=n=>ini(n.replace(/^(ครู|อ\.|เพจ)\s*/,''));
 const lav=l=>l.img?`<img src="photos/lead/L${l.no}.webp" alt="" data-i="${esc(lini(l.n))}">`:esc(lini(l.n));
-function leadPins(){const P=PATH['Blk B'].map(([x,y])=>[x+40,y]);const n=LD.length;return LD.map((l,i)=>{const[x,y]=along(P,n===1?.5:i/(n-1));return `<button type="button" class="pin ld" style="left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-l="${l.no}" title="กลุ่มแกนนำ · ${esc(l.n)}">${lav(l)}</button>`}).join('')}
+function leadPins(){if(!LD.length)return'';const cols=3,x0=525,y0=318,dx=40,dy=44;return `<span class="lgl" style="left:${((x0+dx)/640*100).toFixed(2)}%;top:${((y0-30)/605*100).toFixed(2)}%">แกนนำ · Blk B</span>`+LD.map((l,i)=>{const x=x0+(i%cols)*dx,y=y0+Math.floor(i/cols)*dy;return `<button type="button" class="pin ld" style="left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-l="${l.no}" title="กลุ่มแกนนำ · ${esc(l.n)}">${lav(l)}</button>`}).join('')}
 function leadCard(){if(!LD.length)return'';const gs=[...new Set(LD.map(l=>l.g))];return `<section class="lead"><div class="bh"><h3>กลุ่มแกนนำ</h3><span>${LD.length} คณะ · พิกัด Blk B</span></div><div class="lgrid">${gs.map(g=>`<div><h4>${esc(g)}</h4>${LD.filter(l=>l.g===g).map(l=>`<button type="button" data-l="${l.no}"><span class="av">${lav(l)}</span><span>${esc(l.n)}</span></button>`).join('')}</div>`).join('')}</div></section>`}
-function pinsHTML(g){let o=leadPins();for(const[k,list]of g){const P=PATH[k];if(!P)continue;const n=list.length;list.forEach((z,i)=>{const p=rost(z);const[x,y]=along(P,n===1?.5:i/(n-1));o+=`<button type="button" class="pin" style="--bc:${bcol(k)};left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-z="${z.no}" title="${esc(z.n)} · ${esc(k)}">${p&&p.img?`<img src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(z.n))}">`:esc(ini(z.n))}</button>`})}return o}
+function pinsHTML(g){let o=leadPins();for(const[k,list]of g){const P=PATH[k];if(!P)continue;const n=list.length;list.forEach((z,i)=>{const p=rost(z);let[x,y]=along(P,n===1?.5:i/(n-1));if(n>6)x+=(i%2?11:-11);o+=`<button type="button" class="pin" style="--bc:${bcol(k)};left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-z="${z.no}" title="${esc(z.n)} · ${esc(k)}">${p&&p.img?`<img src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(z.n))}">`:esc(ini(z.n))}</button>`})}return o}
 const rost=z=>z.rn?D.find(p=>nn(p.n)===nn(z.rn)):null;
 function zav(z,p){return p&&p.img?`<span class="av"><img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(z.n))}"></span>`:`<span class="av">${esc(ini(z.n))}</span>`}
 function zfol(z,p){const t=p&&p.tot?p.tot:z.fol;return t?short(t):'–'}
