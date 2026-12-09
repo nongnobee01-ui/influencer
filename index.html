@@ -107,6 +107,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .ph{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
 .av{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--acc);font:700 18px Anuphan,sans-serif}
 .p h3{font-size:17px;font-weight:600}
+.p .ct{font-size:14px;color:var(--ink);margin-top:2px;overflow-wrap:anywhere}
 .p .meta{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .soc{display:flex;flex-wrap:wrap;gap:6px}
 .s{display:inline-flex;gap:6px;align-items:center;border-radius:8px;padding:3px 8px;font-size:14px;background:var(--soft)}
@@ -174,7 +175,7 @@ dialog::backdrop{background:rgba(8,14,30,.55)}
 foot,footer{color:var(--mut);font-size:13px}
 </style>
 <dialog id="dlg"><div id="dbody"></div></dialog>
-<footer class="band" style="padding-top:0"><div class="wrap">รูปบนการ์ดดึงจากรูปโปรไฟล์ TikTok/Facebook/Instagram ตามลิงก์ที่ผู้สมัครกรอก ณ 9 ธ.ค. 69 · ไม่แสดงเลขประจำตัวประชาชน เบอร์โทร ID Line และข้อมูลการแพ้อาหาร · ยอดผู้ติดตามตามที่ผู้สมัครกรอกเอง ค่าที่กรอกเป็นข้อความ (เช่น “หลักร้อย”) ไม่นำมารวม</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">รูปบนการ์ดดึงจากรูปโปรไฟล์ TikTok/Facebook/Instagram ตามลิงก์ที่ผู้สมัครกรอก ณ 9 ธ.ค. 69 · ไม่แสดงเลขประจำตัวประชาชน · ยอดผู้ติดตามตามที่ผู้สมัครกรอกเอง ค่าที่กรอกเป็นข้อความ (เช่น “หลักร้อย”) ไม่นำมารวม</div></footer>
 
 <script>
 {
@@ -188,7 +189,7 @@ const $=id=>document.getElementById(id);
 let D=[],F={plat:'',duty:'',by:''},V={g:'duty',v:'card'};
 let saved={};try{saved=JSON.parse(localStorage.getItem('inf-f')||'{}')}catch(e){}
 
-function prep(p){p.tot=PK.reduce((a,k)=>a+(p.s[k]?.n||0),0);if(!p.duty.length)p.duty=['tbd'];p.txt=[p.n,p.pos,p.unit,p.dept,p.aff,p.by,...PK.map(k=>(p.s[k]?.u||'')+' '+(p.s[k]?.h||''))].join(' ').toLowerCase();return p}
+function prep(p){p.tot=PK.reduce((a,k)=>a+(p.s[k]?.n||0),0);if(!p.duty.length)p.duty=['tbd'];p.txt=[p.n,p.pos,p.unit,p.dept,p.aff,p.by,p.tel,p.line,...PK.map(k=>(p.s[k]?.u||'')+' '+(p.s[k]?.h||''))].join(' ').toLowerCase();return p}
 const ini=n=>{const w=n.replace(/^(\S*\.)+\s*/,'').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'').trim();return (w[0]||'?')};
 
 function kpis(){
@@ -218,14 +219,14 @@ function filtered(){
 function card(p){
   const s=PK.filter(k=>p.s[k]).map(k=>`<span class="s"><i>${PL[k]}</i><span class="num">${p.s[k].n!=null?short(p.s[k].n):esc(p.s[k].raw||'–')}</span></span>`).join('')||'<span class="s">ไม่มีช่องโซเชียล</span>';
   const tags=[p.reg?`<span class="tag ${p.reg==='ลงทะเบียนแล้ว'?'ok':'no'}">${esc(p.reg)}</span>`:'',p.tr?`<span class="tag ${p.tr==='มาอบรม'?'ok':'no'}">${esc(p.tr)}</span>`:'',p.duty.map(d=>`<span class="tag">${esc(SLN[d])}</span>`).join('')].join('');
-  return `<button type="button" class="p" data-id="${p.id}"><div class="ph"><span class="av">${p.img?`<img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(p.n))}">`:esc(ini(p.n))}</span><div><h3>${esc(p.n)}</h3><div class="meta">${esc([p.pos,p.unit].filter(Boolean).join(' · ')||'—')}</div></div></div><div class="soc">${s}</div><div class="tags">${tags}</div><div class="tot"><span>ส่งโดย ${esc(p.by)}</span><span>รวม <b class="num">${fmt(p.tot)}</b></span></div></button>`;
+  return `<button type="button" class="p" data-id="${p.id}"><div class="ph"><span class="av">${p.img?`<img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(p.n))}">`:esc(ini(p.n))}</span><div><h3>${esc(p.n)}</h3><div class="meta">${esc([p.pos,p.unit].filter(Boolean).join(' · ')||'—')}</div>${p.tel||p.line?`<div class="ct">${p.tel?`☎ ${esc(p.tel)}`:''}${p.tel&&p.line?' · ':''}${p.line?`Line ${esc(p.line)}`:''}</div>`:''}</div></div><div class="soc">${s}</div><div class="tags">${tags}</div><div class="tot"><span>ส่งโดย ${esc(p.by)}</span><span>รวม <b class="num">${fmt(p.tot)}</b></span></div></button>`;
 }
 const TIERS=[['t1','100K ขึ้นไป',1e5],['t2','10K – 100K',1e4],['t3','1K – 10K',1e3],['t4','ต่ำกว่า 1K',1],['t5','ไม่มีช่อง / ไม่ระบุยอด',0]];
 const tierOf=p=>TIERS.find(t=>p.tot>=t[2])[0];
 const stOf=p=>p.duty.includes('none')?'ไม่ลงปฏิบัติงาน':p.reg==='ลงทะเบียนแล้ว'?'ลงทะเบียนแล้ว':p.reg==='ยังไม่ได้ลงทะเบียน'?'ยังไม่ได้ลงทะเบียน':'ไม่มีข้อมูลลงทะเบียน';
 function keysOf(p){return V.g==='duty'?p.duty:V.g==='by'?[p.by]:V.g==='tier'?[tierOf(p)]:V.g==='st'?[stOf(p)]:['all']}
 function order(){if(V.g==='duty')return SL.map(x=>[x[0],x[1]]);if(V.g==='tier')return TIERS.map(t=>[t[0],t[1]]);if(V.g==='st')return ['ลงทะเบียนแล้ว','ยังไม่ได้ลงทะเบียน','ไม่มีข้อมูลลงทะเบียน','ไม่ลงปฏิบัติงาน'].map(x=>[x,x]);return null}
-function table(r){return `<div class="tw"><table class="t"><thead><tr><th>ชื่อ / หน่วย</th><th class="n">TikTok</th><th class="n">Facebook</th><th class="n">IG</th><th class="n">YouTube</th><th class="n">รวม</th><th>วันปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${r.map(p=>`<tr class="rw" data-id="${p.id}"><td><div class="nm"><span class="av">${p.img?`<img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(p.n))}">`:esc(ini(p.n))}</span><span>${esc(p.n)}<small>${esc(p.unit||p.pos||'')}</small></span></div></td>${PK.map(k=>`<td class="n">${p.s[k]?(p.s[k].n!=null?short(p.s[k].n):esc(p.s[k].raw||'✓')):'–'}</td>`).join('')}<td class="n"><b>${p.tot?short(p.tot):'–'}</b></td><td class="dd">${esc(p.duty.map(d=>SLN[d]).join(', '))}</td><td class="dd">${esc([p.reg,p.tr].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`}
+function table(r){return `<div class="tw"><table class="t"><thead><tr><th>ชื่อ / หน่วย</th><th class="n">TikTok</th><th class="n">Facebook</th><th class="n">IG</th><th class="n">YouTube</th><th class="n">รวม</th><th>ติดต่อ</th><th>วันปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${r.map(p=>`<tr class="rw" data-id="${p.id}"><td><div class="nm"><span class="av">${p.img?`<img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(p.n))}">`:esc(ini(p.n))}</span><span>${esc(p.n)}<small>${esc(p.unit||p.pos||'')}</small></span></div></td>${PK.map(k=>`<td class="n">${p.s[k]?(p.s[k].n!=null?short(p.s[k].n):esc(p.s[k].raw||'✓')):'–'}</td>`).join('')}<td class="n"><b>${p.tot?short(p.tot):'–'}</b></td><td class="dd" style="white-space:nowrap">${esc(p.tel||'')}${p.line?`<small>Line ${esc(p.line)}</small>`:''}</td><td class="dd">${esc(p.duty.map(d=>SLN[d]).join(', '))}</td><td class="dd">${esc([p.reg,p.tr].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`}
 const body=r=>V.v==='table'?table(r):`<div class="list">${r.map(card).join('')}</div>`;
 function groups(r){
   if(!V.g)return body(r);
@@ -246,8 +247,9 @@ function render(){
 function open(id){
   const p=D.find(x=>x.id==id);if(!p)return;
   const rows=PK.filter(k=>p.s[k]).map(k=>{const x=p.s[k];const link=x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.u.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,''))}</a>`:`<span>${esc(x.h||'ไม่ได้ระบุลิงก์')}</span>`;return `<div class="srow"><b>${PL[k]}</b>${link}<span class="num">${x.n!=null?fmt(x.n):esc(x.raw||'–')}</span></div>`}).join('')||'<p style="color:var(--mut);margin:0">ไม่มีช่องโซเชียล</p>';
-  const dl=[['ตำแหน่ง',p.pos],['หน่วย/สังกัด',p.unit],['ระดับกรม',p.dept],['กระทรวง',p.min],['สังกัดอินฟลู',p.aff],['ส่งตัวโดย',p.by],['เพศ',p.g],['วันที่ขอมา',p.want],['วันปฏิบัติงาน',p.duty.map(d=>SLN[d]).join(', ')],['ลงทะเบียน',p.reg],['อบรม',p.tr],['ที่พัก',p.stay],['ห้องพัก',p.room]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+  const dl=[['ตำแหน่ง',p.pos],['เบอร์โทร',p.tel],['ID Line',p.line],['ผู้บังคับบัญชา',p.boss],['อาหาร/แพ้อาหาร',p.food],['หน่วย/สังกัด',p.unit],['ระดับกรม',p.dept],['กระทรวง',p.min],['สังกัดอินฟลู',p.aff],['ส่งตัวโดย',p.by],['เพศ',p.g],['วันที่ขอมา',p.want],['วันปฏิบัติงาน',p.duty.map(d=>SLN[d]).join(', ')],['ลงทะเบียน',p.reg],['อบรม',p.tr],['ที่พัก',p.stay],['ห้องพัก',p.room]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
   $('dbody').innerHTML=`<div class="dh">${p.img?`<img class="dav" src="photos/${p.pid}.webp" alt="">`:`<span class="dini">${esc(ini(p.n))}</span>`}<div><h3>${esc(p.n)}</h3><p>ยอดผู้ติดตามรวม <span class="num">${fmt(p.tot)}</span>${p.img?` · รูปจาก ${PL[p.img]}`:''}${p.photo?` · <a style="color:#fff" href="https://drive.google.com/open?id=${encodeURIComponent(p.photo)}" target="_blank" rel="noopener">รูปหน้าตรงใน Drive</a>`:''}</p></div><button class="x" type="button" data-close aria-label="ปิด">✕</button></div><div class="db"><div>${rows}</div><dl class="dl">${dl}</dl></div>`;
+  {const t=[...$('dbody').querySelectorAll('dt')].find(x=>x.textContent==='เบอร์โทร');if(t&&p.tel){const dd=t.nextElementSibling,num=p.tel.replace(/[^\d+]/g,'');dd.textContent='';const a=document.createElement('a');a.href='tel:'+num;a.textContent=p.tel;a.style.color='var(--acc)';const c=document.createElement('button');c.type='button';c.className='btn';c.textContent='คัดลอก';c.style.cssText='min-height:32px;padding:2px 10px;margin-inline-start:8px;font-size:14px';c.onclick=async()=>{try{await navigator.clipboard.writeText(p.tel);c.textContent='คัดลอกแล้ว'}catch(e){c.textContent='คัดลอกไม่ได้'}};dd.append(a,c)}}
   $('dlg').showModal();
 }
 document.addEventListener('click',e=>{
@@ -260,8 +262,8 @@ document.addEventListener('click',e=>{
 });
 ['q','fReg','fTr','fG','sort'].forEach(id=>$(id).addEventListener('input',render));
 $('copy').addEventListener('click',async()=>{
-  const r=filtered(),h=['ลำดับ','ชื่อ','ตำแหน่ง','หน่วย','ส่งตัวโดย','TikTok','ยอด TikTok','Facebook','ยอด Facebook','Instagram','ยอด IG','YouTube','ยอด YouTube','ยอดรวม','วันปฏิบัติงาน','ลงทะเบียน','อบรม'];
-  const t=[h,...r.map((p,i)=>[i+1,p.n,p.pos,p.unit,p.by,...PK.flatMap(k=>[p.s[k]?.u||p.s[k]?.h||'',p.s[k]?.n??p.s[k]?.raw??'']),p.tot,p.duty.map(d=>SLN[d]).join(', '),p.reg,p.tr])].map(x=>x.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  const r=filtered(),h=['ลำดับ','ชื่อ','ตำแหน่ง','หน่วย','เบอร์โทร','ID Line','ส่งตัวโดย','TikTok','ยอด TikTok','Facebook','ยอด Facebook','Instagram','ยอด IG','YouTube','ยอด YouTube','ยอดรวม','วันปฏิบัติงาน','ลงทะเบียน','อบรม'];
+  const t=[h,...r.map((p,i)=>[i+1,p.n,p.pos,p.unit,p.tel,p.line,p.by,...PK.flatMap(k=>[p.s[k]?.u||p.s[k]?.h||'',p.s[k]?.n??p.s[k]?.raw??'']),p.tot,p.duty.map(d=>SLN[d]).join(', '),p.reg,p.tr])].map(x=>x.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
   try{await navigator.clipboard.writeText(t);$('copy').textContent=`คัดลอกแล้ว ${r.length} คน`}catch(err){$('copy').textContent='คัดลอกไม่ได้'}
   setTimeout(()=>$('copy').textContent='คัดลอกรายชื่อ',2200);
 });
@@ -283,7 +285,7 @@ function parseSheet(de,gl,rn){
     a.forEach((v,j)=>r[3+j]=v??'');b.forEach((v,j)=>r[6+j]=v??'');c.forEach((v,j)=>r[17+j]=v??'');
     const name=String(r[3]).replace(/\s+/g,' ').trim();if(!name)continue;
     const s={};[['yt',18,19],['tt',21,22],['fb',24,25],['ig',27,28]].forEach(([k,l,cn])=>{const u=urlOf(r[l],k),nv=nTh(r[cn]),raw=norm(r[cn]);if(u||nv!=null||(raw&&String(r[l]).trim()))s[k]={u,n:nv,raw:nv==null?raw:'',h:u?'':norm(r[l])}});
-    out.push({id:out.length+1,n:name,g:r[4]||(/หญิง|^น\.ส\.|^นาง/.test(name)?'หญิง':'ชาย'),pos:norm(r[6]),unit:norm(r[9])||norm(r[7]),dept:norm(r[10]),min:norm(r[11]),aff:norm(r[8])||(norm(r[9])?norm(r[7]):''),by:byN(norm(r[35])),reg:String(r[36]).trim(),tr:String(r[37]).trim(),room:norm(r[38]),want:String(r[29]).trim(),duty:slots(r[39]),stay:String(r[30]).trim(),s})}
+    out.push({id:out.length+1,n:name,g:r[4]||(/หญิง|^น\.ส\.|^นาง/.test(name)?'หญิง':'ชาย'),pos:norm(r[6]),unit:norm(r[9])||norm(r[7]),dept:norm(r[10]),min:norm(r[11]),aff:norm(r[8])||(norm(r[9])?norm(r[7]):''),tel:norm(r[12]),line:norm(r[14]),boss:norm(r[13]),food:[norm(r[15]),norm(r[16])].filter(Boolean).join(' · '),by:byN(norm(r[35])),reg:String(r[36]).trim(),tr:String(r[37]).trim(),room:norm(r[38]),want:String(r[29]).trim(),duty:slots(r[39]),stay:String(r[30]).trim(),s})}
   return out;
 }
 async function sheetPull(){
