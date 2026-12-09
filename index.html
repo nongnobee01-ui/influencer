@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ติดตามอินฟลูเอนเซอร์ พระราชพิธี</title>
+<meta name="claude:search" content="A roster and tracking web app for volunteer influencers taking part in a royal ceremony. Shows each person's social channels and follower counts on YouTube, TikTok, Facebook and Instagram, their duty days, registration and training status, with search, filters and a detail view. Restrained navy and white mourning tone, like a formal staff directory with summary bars.">
+<meta name="theme-color" content="#0f1f45">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="อินฟลู พระราชพิธี">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nongnobee01-ui.github.io/influencer/">
+<meta property="og:title" content="ติดตามอินฟลูเอนเซอร์ พระราชพิธีถวายพระเพลิงพระบรมศพ">
+<meta property="og:image" content="https://nongnobee01-ui.github.io/influencer/img/icon-512.png">
+<script src="config.js"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, quiet, respectful — a working roster for a royal ceremony
+   IDEA: an official name register (บัญชีรายชื่อ) with a reach ledger beside it
+   PICTURE: the reach ledger — platform bars and the duty-day strip, then the roster itself
+   COLOUR and TYPE: deep royal navy band, white paper, one pale-blue accent; Anuphan + Sarabun
+   LAYOUT: navy header band with key figures, ledger strip, then filters and a card register */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fa,#0c1220);--paper:light-dark(#fff,#141c2e);--ink:light-dark(#121a2b,#e8ecf4);--mut:light-dark(#5b6478,#9aa4b8);--line:light-dark(#dfe3ec,#26304a);--navy:#0f1f45;--acc:light-dark(#2350b0,#8fb0ff);--soft:light-dark(#e8eefb,#1c2846);--ok:light-dark(#1d7a4c,#6fd3a0);--warn:light-dark(#a3581a,#f0b37a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,Sarabun,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:14px}.brand img{width:56px;height:56px;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff}.brand span{color:#b9c6e6;font-size:15px;line-height:1.3}
+.top h1{font-size:clamp(28px,4.2vw,46px);font-weight:700;max-width:22ch}
+.top p.sub{color:#b9c6e6;margin:10px 0 0;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#2a3a66;margin-top:28px;border:1px solid #2a3a66;border-radius:10px;overflow:hidden}
+.kpi{background:var(--navy);padding:16px 18px}
+.kpi b{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 Anuphan,sans-serif}
+.kpi span{color:#b9c6e6;font-size:14px}
+.ribbon{height:6px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 22px);opacity:.18;margin-top:24px}
+</style>
+<header class="top band"><div class="wrap">
+  <div class="brand"><img src="img/logo.png" alt="ศอญ."><span>ศูนย์อำนวยการใหญ่จิตอาสาพระราชทาน<br>กองทัพภาคที่ 1</span></div>
+  <h1>ติดตามอินฟลูเอนเซอร์ พระราชพิธีถวายพระเพลิงพระบรมศพ</h1>
+  <p class="sub">บัญชีผู้สมัคร ช่องทางโซเชียล ยอดผู้ติดตาม วันปฏิบัติงาน และสถานะลงทะเบียน/อบรม · ข้อมูลจากแบบฟอร์มลงทะเบียน · กดปุ่มดึงข้อมูลล่าสุดจากชีตได้</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="ribbon"></div>
+</div></header>
+
+<style>
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h2{font-size:20px;margin-bottom:4px}.card .hint{color:var(--mut);font-size:14px;margin:0 0 14px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;padding:6px 6px;border-radius:8px;cursor:pointer;min-height:40px}
+.bar:hover{background:var(--soft)}.bar.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+.bar .lbl{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .trk{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .fil{height:100%;background:var(--acc);border-radius:6px}
+.bar .val{font-size:14px;color:var(--mut);text-align:end}
+.bar .val b{color:var(--ink);font-weight:600}
+.top10{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:t}
+.top10 li{counter-increment:t}
+.top10 button{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;width:100%;text-align:start;background:none;border:0;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:44px;align-items:center}
+.top10 button:hover{background:var(--soft)}
+.top10 button::before{content:counter(t);color:var(--mut);font-weight:600}
+.top10 small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section class="band" style="padding-bottom:8px"><div class="wrap ledger">
+  <div class="card"><h2>ยอดผู้ติดตามตามแพลตฟอร์ม</h2><p class="hint">แตะแถวเพื่อกรองเฉพาะคนที่มีช่องนั้น</p><div class="bars" id="plat"></div></div>
+  <div class="card"><h2>วันปฏิบัติงาน</h2><p class="hint">จำนวนคนตามช่วงที่ได้รับมอบ · แตะเพื่อกรอง</p><div class="bars" id="duty"></div></div>
+  <div class="card"><h2>หน่วยที่ส่งตัว</h2><p class="hint">จำนวนคน และยอดผู้ติดตามรวม</p><div class="bars" id="byu"></div></div>
+  <div class="card"><h2>10 อันดับยอดผู้ติดตามรวมสูงสุด</h2><p class="hint">รวมทุกแพลตฟอร์ม · แตะเพื่อดูรายละเอียด</p><ol class="top10" id="top"></ol></div>
+</div></section>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1240px;margin:0 auto}
+.trow input[type=search]{flex:1 1 260px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.trow select,.btn{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+.btn.pri{background:var(--acc);color:light-dark(#fff,#0c1220);border-color:transparent;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-width:1240px;margin:8px auto 0;font-size:14px;color:var(--mut);align-items:center}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;min-height:32px}
+@media(max-width:900px){.tools{position:static}}
+</style>
+<div class="tools">
+  <div class="trow">
+    <input type="search" id="q" placeholder="ค้นหา ชื่อ ตำแหน่ง หน่วย หรือชื่อช่อง" aria-label="ค้นหา">
+    <select id="fReg" aria-label="สถานะลงทะเบียน"><option value="">ลงทะเบียน: ทั้งหมด</option><option>ลงทะเบียนแล้ว</option><option>ยังไม่ได้ลงทะเบียน</option><option value="-">ไม่มีข้อมูล</option></select>
+    <select id="fTr" aria-label="การอบรม"><option value="">อบรม: ทั้งหมด</option><option>มาอบรม</option><option>ไม่ได้อบรม</option></select>
+    <select id="fG" aria-label="เพศ"><option value="">เพศ: ทั้งหมด</option><option>ชาย</option><option>หญิง</option></select>
+    <select id="sort" aria-label="เรียงตาม"><option value="tot">เรียง: ยอดรวมสูงสุด</option><option value="tt">TikTok สูงสุด</option><option value="fb">Facebook สูงสุด</option><option value="ig">Instagram สูงสุด</option><option value="yt">YouTube สูงสุด</option><option value="id">ลำดับในแบบฟอร์ม</option><option value="n">ชื่อ ก–ฮ</option></select>
+    <button class="btn pri" id="copy" type="button">คัดลอกรายชื่อ</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.p{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:start;width:100%}
+.p:hover{border-color:var(--acc)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--acc);font:700 18px Anuphan,sans-serif}
+.p h3{font-size:17px;font-weight:600}
+.p .meta{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.soc{display:flex;flex-wrap:wrap;gap:6px}
+.s{display:inline-flex;gap:6px;align-items:center;border-radius:8px;padding:3px 8px;font-size:14px;background:var(--soft)}
+.s i{font-style:normal;font-weight:700;font-size:12px;color:var(--acc)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:8px;font-size:14px;color:var(--mut)}
+.tot b{font:700 20px Anuphan,sans-serif;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.tag.ok{color:var(--ok);border-color:currentColor}.tag.no{color:var(--warn);border-color:currentColor}
+.viewbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px}
+.segl{color:var(--mut);font-size:14px;padding:0 8px}
+.seg button{min-height:40px;padding:6px 12px;border:0;border-radius:9px;background:none;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--acc);color:light-dark(#fff,#0c1220);font-weight:600}
+.grp{margin-bottom:22px}.grp>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:10px 4px;border-bottom:2px solid var(--navy);margin-bottom:12px}
+:root[data-theme=dark] .grp>summary{border-color:var(--acc)}
+.grp>summary::-webkit-details-marker{display:none}.grp>summary::before{content:"▾";color:var(--acc);width:1em}.grp:not([open])>summary::before{content:"▸"}
+.grp h2{font-size:22px}.grp .gm{color:var(--mut);font-size:14px}
+.tw{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{position:sticky;top:0;background:var(--soft);text-align:start;font-weight:600;font-size:13px;color:var(--mut);padding:8px 10px;white-space:nowrap}
+.t td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:middle}
+.t tr.rw{cursor:pointer}.t tr.rw:hover td{background:var(--soft)}
+.t td.n,.t th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t .nm{display:flex;gap:10px;align-items:center;min-width:220px}.t .nm .av{width:36px;height:36px;font-size:14px;flex:none}
+.t small{display:block;color:var(--mut);font-size:13px}
+.t .dd{font-size:13px;color:var(--mut);min-width:120px}.t td:last-child{white-space:nowrap}
+.sync{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px;color:var(--mut);font-size:14px}.sync .btn{min-height:40px;font-size:15px}.sync .live{color:var(--ok);font-weight:600}.sync .err{color:var(--warn)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.count{color:var(--mut);margin:0 0 12px}
+</style>
+<main class="band"><div class="wrap">
+  <div class="viewbar">
+    <div class="seg" role="group" aria-label="แบ่งกลุ่มตาม" id="grp">
+      <span class="segl">แบ่งกลุ่ม</span>
+      <button type="button" data-g="">ไม่แบ่ง</button><button type="button" data-g="duty">วันปฏิบัติงาน</button><button type="button" data-g="by">หน่วยที่ส่ง</button><button type="button" data-g="tier">ขนาดช่อง</button><button type="button" data-g="st">สถานะ</button>
+    </div>
+    <div class="seg" role="group" aria-label="มุมมอง" id="vw">
+      <button type="button" data-v="card">การ์ด</button><button type="button" data-v="table">ตาราง</button>
+    </div>
+  </div>
+  <div class="sync"><span id="syncst">ข้อมูลชุด 9 ธ.ค. 69</span><button type="button" class="btn pri" id="syncbtn" hidden>↻ ดึงข้อมูลล่าสุดจากชีต</button></div>
+  <p class="count" id="count"></p>
+  <div id="list"><p class="empty">กำลังโหลดข้อมูล…</p></div>
+</div></main>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,14,30,.55)}
+.dh{background:var(--navy);color:#fff;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}.dav{width:88px;height:88px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff;background:#fff}.dini{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:#24366a;font:700 34px Anuphan,sans-serif}
+.dh h3{font-size:22px}.dh p{margin:4px 0 0;color:#b9c6e6;font-size:15px}
+.x{background:none;border:1px solid #3a4a78;color:#fff;border-radius:8px;width:44px;height:44px;cursor:pointer;font-size:20px}
+.db{padding:18px 22px 22px;display:grid;gap:14px}
+.dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+.dl dt{color:var(--mut)}.dl dd{margin:0}
+.srow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow a{color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .num{font-weight:600}
+foot,footer{color:var(--mut);font-size:13px}
+</style>
+<dialog id="dlg"><div id="dbody"></div></dialog>
+<footer class="band" style="padding-top:0"><div class="wrap">รูปบนการ์ดดึงจากรูปโปรไฟล์ TikTok/Facebook/Instagram ตามลิงก์ที่ผู้สมัครกรอก ณ 9 ธ.ค. 69 · ไม่แสดงเลขประจำตัวประชาชน เบอร์โทร ID Line และข้อมูลการแพ้อาหาร · ยอดผู้ติดตามตามที่ผู้สมัครกรอกเอง ค่าที่กรอกเป็นข้อความ (เช่น “หลักร้อย”) ไม่นำมารวม</div></footer>
+
+<script>
+{
+const PL={tt:'TikTok',fb:'Facebook',ig:'Instagram',yt:'YouTube'},PK=['tt','fb','ig','yt'];
+const SL=[['15','15 ธ.ค.'],['16a','16 ธ.ค. เช้า'],['16p','16 ธ.ค. เย็น'],['17','17 ธ.ค.'],['18','18 ธ.ค.'],['19','19 ธ.ค.'],['none','ไม่ลงปฏิบัติงาน'],['tbd','ยังไม่กำหนด']];
+const SLN=Object.fromEntries(SL);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'':n.toLocaleString('th-TH');
+const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(n);
+const $=id=>document.getElementById(id);
+let D=[],F={plat:'',duty:'',by:''},V={g:'duty',v:'card'};
+let saved={};try{saved=JSON.parse(localStorage.getItem('inf-f')||'{}')}catch(e){}
+
+function prep(p){p.tot=PK.reduce((a,k)=>a+(p.s[k]?.n||0),0);if(!p.duty.length)p.duty=['tbd'];p.txt=[p.n,p.pos,p.unit,p.dept,p.aff,p.by,...PK.map(k=>(p.s[k]?.u||'')+' '+(p.s[k]?.h||''))].join(' ').toLowerCase();return p}
+const ini=n=>{const w=n.replace(/^(\S*\.)+\s*/,'').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'').trim();return (w[0]||'?')};
+
+function kpis(){
+  const withS=D.filter(p=>Object.keys(p.s).length).length,reach=D.reduce((a,p)=>a+p.tot,0);
+  const reg=D.filter(p=>p.reg==='ลงทะเบียนแล้ว').length,tr=D.filter(p=>p.tr==='มาอบรม').length,work=D.filter(p=>!p.duty.includes('none')&&!p.duty.includes('tbd')).length;
+  $('kpis').innerHTML=[[D.length,'รายชื่อทั้งหมด'],[withS,'มีช่องโซเชียล'],[short(reach),'ยอดผู้ติดตามรวม'],[reg,'ลงทะเบียนปฏิบัติงานแล้ว'],[tr,'มาอบรม'],[work,'มีวันปฏิบัติงาน']]
+    .map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('');
+}
+function bars(el,rows,key,valFmt){
+  const max=Math.max(...rows.map(r=>r.v),1);
+  $(el).innerHTML=rows.map(r=>`<button type="button" class="bar${F[key]===r.k?' on':''}" data-k="${esc(r.k)}" data-f="${key}"><span class="lbl" title="${esc(r.l)}">${esc(r.l)}</span><span class="trk"><span class="fil" style="width:${(r.v/max*100).toFixed(1)}%"></span></span><span class="val num">${valFmt(r)}</span></button>`).join('');
+}
+function ledger(){
+  bars('plat',PK.map(k=>{const h=D.filter(p=>p.s[k]);return{k,l:PL[k],v:h.reduce((a,p)=>a+(p.s[k].n||0),0),c:h.length}}),'plat',r=>`<b>${short(r.v)}</b> · ${r.c} คน`);
+  bars('duty',SL.map(([k,l])=>({k,l,v:D.filter(p=>p.duty.includes(k)).length})),'duty',r=>`<b>${r.v}</b> คน`);
+  const g={};D.forEach(p=>{(g[p.by]??={k:p.by,l:p.by,v:0,r:0});g[p.by].v++;g[p.by].r+=p.tot});
+  bars('byu',Object.values(g).sort((a,b)=>b.v-a.v),'by',r=>`<b>${r.v}</b> · ${short(r.r)}`);
+  $('top').innerHTML=[...D].sort((a,b)=>b.tot-a.tot).slice(0,10).map(p=>`<li><button type="button" data-id="${p.id}"><span><span>${esc(p.n)}</span><small>${esc(p.pos||p.unit)}</small></span><b class="num">${short(p.tot)}</b></button></li>`).join('');
+}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),reg=$('fReg').value,tr=$('fTr').value,g=$('fG').value,so=$('sort').value;
+  let r=D.filter(p=>(!q||p.txt.includes(q))&&(!reg||(reg==='-'?!p.reg:p.reg===reg))&&(!tr||p.tr===tr)&&(!g||p.g===g)&&(!F.plat||p.s[F.plat])&&(!F.duty||p.duty.includes(F.duty))&&(!F.by||p.by===F.by));
+  const v=(p,k)=>k==='tot'?p.tot:(p.s[k]?.n||0);
+  r.sort(so==='id'?(a,b)=>a.id-b.id:so==='n'?(a,b)=>a.n.localeCompare(b.n,'th'):(a,b)=>v(b,so)-v(a,so));
+  return r;
+}
+function card(p){
+  const s=PK.filter(k=>p.s[k]).map(k=>`<span class="s"><i>${PL[k]}</i><span class="num">${p.s[k].n!=null?short(p.s[k].n):esc(p.s[k].raw||'–')}</span></span>`).join('')||'<span class="s">ไม่มีช่องโซเชียล</span>';
+  const tags=[p.reg?`<span class="tag ${p.reg==='ลงทะเบียนแล้ว'?'ok':'no'}">${esc(p.reg)}</span>`:'',p.tr?`<span class="tag ${p.tr==='มาอบรม'?'ok':'no'}">${esc(p.tr)}</span>`:'',p.duty.map(d=>`<span class="tag">${esc(SLN[d])}</span>`).join('')].join('');
+  return `<button type="button" class="p" data-id="${p.id}"><div class="ph"><span class="av">${p.img?`<img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(p.n))}">`:esc(ini(p.n))}</span><div><h3>${esc(p.n)}</h3><div class="meta">${esc([p.pos,p.unit].filter(Boolean).join(' · ')||'—')}</div></div></div><div class="soc">${s}</div><div class="tags">${tags}</div><div class="tot"><span>ส่งโดย ${esc(p.by)}</span><span>รวม <b class="num">${fmt(p.tot)}</b></span></div></button>`;
+}
+const TIERS=[['t1','100K ขึ้นไป',1e5],['t2','10K – 100K',1e4],['t3','1K – 10K',1e3],['t4','ต่ำกว่า 1K',1],['t5','ไม่มีช่อง / ไม่ระบุยอด',0]];
+const tierOf=p=>TIERS.find(t=>p.tot>=t[2])[0];
+const stOf=p=>p.duty.includes('none')?'ไม่ลงปฏิบัติงาน':p.reg==='ลงทะเบียนแล้ว'?'ลงทะเบียนแล้ว':p.reg==='ยังไม่ได้ลงทะเบียน'?'ยังไม่ได้ลงทะเบียน':'ไม่มีข้อมูลลงทะเบียน';
+function keysOf(p){return V.g==='duty'?p.duty:V.g==='by'?[p.by]:V.g==='tier'?[tierOf(p)]:V.g==='st'?[stOf(p)]:['all']}
+function order(){if(V.g==='duty')return SL.map(x=>[x[0],x[1]]);if(V.g==='tier')return TIERS.map(t=>[t[0],t[1]]);if(V.g==='st')return ['ลงทะเบียนแล้ว','ยังไม่ได้ลงทะเบียน','ไม่มีข้อมูลลงทะเบียน','ไม่ลงปฏิบัติงาน'].map(x=>[x,x]);return null}
+function table(r){return `<div class="tw"><table class="t"><thead><tr><th>ชื่อ / หน่วย</th><th class="n">TikTok</th><th class="n">Facebook</th><th class="n">IG</th><th class="n">YouTube</th><th class="n">รวม</th><th>วันปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${r.map(p=>`<tr class="rw" data-id="${p.id}"><td><div class="nm"><span class="av">${p.img?`<img loading="lazy" src="photos/${p.pid}.webp" alt="" data-i="${esc(ini(p.n))}">`:esc(ini(p.n))}</span><span>${esc(p.n)}<small>${esc(p.unit||p.pos||'')}</small></span></div></td>${PK.map(k=>`<td class="n">${p.s[k]?(p.s[k].n!=null?short(p.s[k].n):esc(p.s[k].raw||'✓')):'–'}</td>`).join('')}<td class="n"><b>${p.tot?short(p.tot):'–'}</b></td><td class="dd">${esc(p.duty.map(d=>SLN[d]).join(', '))}</td><td class="dd">${esc([p.reg,p.tr].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`}
+const body=r=>V.v==='table'?table(r):`<div class="list">${r.map(card).join('')}</div>`;
+function groups(r){
+  if(!V.g)return body(r);
+  const m=new Map();r.forEach(p=>keysOf(p).forEach(k=>{if(!m.has(k))m.set(k,[]);m.get(k).push(p)}));
+  let o=order();if(!o)o=[...m.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k])=>[k,k]);
+  return o.filter(([k])=>m.has(k)).map(([k,l])=>{const g=m.get(k);return `<details class="grp" open><summary><h2>${esc(l)}</h2><span class="gm">${g.length} คน · ยอดรวม ${short(g.reduce((a,p)=>a+p.tot,0))}</span></summary>${body(g)}</details>`}).join('');
+}
+function render(){
+  const r=filtered();
+  $('count').textContent=`แสดง ${r.length} จาก ${D.length} คน · ยอดผู้ติดตามรวม ${fmt(r.reduce((a,p)=>a+p.tot,0))}`;
+  $('list').innerHTML=r.length?groups(r):'<p class="empty">ไม่พบรายชื่อตามเงื่อนไข</p>';
+  document.querySelectorAll('#grp button').forEach(b=>b.classList.toggle('on',b.dataset.g===V.g));document.querySelectorAll('#vw button').forEach(b=>b.classList.toggle('on',b.dataset.v===V.v));
+  const ch=[];if(F.plat)ch.push(['plat','ช่อง '+PL[F.plat]]);if(F.duty)ch.push(['duty','วัน '+SLN[F.duty]]);if(F.by)ch.push(['by','หน่วย '+F.by]);
+  $('chips').innerHTML=ch.length?'กรองอยู่: '+ch.map(([k,l])=>`<button type="button" class="chip" data-clr="${k}">${esc(l)} ✕</button>`).join('')+(ch.length>1?'<button type="button" class="chip" data-clr="all">ล้างทั้งหมด</button>':''):'';
+  ledger();
+  try{localStorage.setItem('inf-f',JSON.stringify({F,V,q:$('q').value,reg:$('fReg').value,tr:$('fTr').value,g:$('fG').value,sort:$('sort').value}))}catch(e){}
+}
+function open(id){
+  const p=D.find(x=>x.id==id);if(!p)return;
+  const rows=PK.filter(k=>p.s[k]).map(k=>{const x=p.s[k];const link=x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.u.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,''))}</a>`:`<span>${esc(x.h||'ไม่ได้ระบุลิงก์')}</span>`;return `<div class="srow"><b>${PL[k]}</b>${link}<span class="num">${x.n!=null?fmt(x.n):esc(x.raw||'–')}</span></div>`}).join('')||'<p style="color:var(--mut);margin:0">ไม่มีช่องโซเชียล</p>';
+  const dl=[['ตำแหน่ง',p.pos],['หน่วย/สังกัด',p.unit],['ระดับกรม',p.dept],['กระทรวง',p.min],['สังกัดอินฟลู',p.aff],['ส่งตัวโดย',p.by],['เพศ',p.g],['วันที่ขอมา',p.want],['วันปฏิบัติงาน',p.duty.map(d=>SLN[d]).join(', ')],['ลงทะเบียน',p.reg],['อบรม',p.tr],['ที่พัก',p.stay],['ห้องพัก',p.room]].filter(x=>x[1]).map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
+  $('dbody').innerHTML=`<div class="dh">${p.img?`<img class="dav" src="photos/${p.pid}.webp" alt="">`:`<span class="dini">${esc(ini(p.n))}</span>`}<div><h3>${esc(p.n)}</h3><p>ยอดผู้ติดตามรวม <span class="num">${fmt(p.tot)}</span>${p.img?` · รูปจาก ${PL[p.img]}`:''}${p.photo?` · <a style="color:#fff" href="https://drive.google.com/open?id=${encodeURIComponent(p.photo)}" target="_blank" rel="noopener">รูปหน้าตรงใน Drive</a>`:''}</p></div><button class="x" type="button" data-close aria-label="ปิด">✕</button></div><div class="db"><div>${rows}</div><dl class="dl">${dl}</dl></div>`;
+  $('dlg').showModal();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(b){const k=b.dataset.f;F[k]=F[k]===b.dataset.k?'':b.dataset.k;render();if(F[k])$('count').scrollIntoView({behavior:'smooth'});return}
+  const c=e.target.closest('[data-clr]');if(c){if(c.dataset.clr==='all')F={plat:'',duty:'',by:''};else F[c.dataset.clr]='';render();return}
+  const gb=e.target.closest('[data-g]');if(gb){V.g=gb.dataset.g;render();return}
+  const vb=e.target.closest('[data-v]');if(vb){V.v=vb.dataset.v;render();return}
+  const o=e.target.closest('[data-id]');if(o){open(o.dataset.id);return}
+  if(e.target.closest('[data-close]')||e.target===$('dlg'))$('dlg').close();
+});
+['q','fReg','fTr','fG','sort'].forEach(id=>$(id).addEventListener('input',render));
+$('copy').addEventListener('click',async()=>{
+  const r=filtered(),h=['ลำดับ','ชื่อ','ตำแหน่ง','หน่วย','ส่งตัวโดย','TikTok','ยอด TikTok','Facebook','ยอด Facebook','Instagram','ยอด IG','YouTube','ยอด YouTube','ยอดรวม','วันปฏิบัติงาน','ลงทะเบียน','อบรม'];
+  const t=[h,...r.map((p,i)=>[i+1,p.n,p.pos,p.unit,p.by,...PK.flatMap(k=>[p.s[k]?.u||p.s[k]?.h||'',p.s[k]?.n??p.s[k]?.raw??'']),p.tot,p.duty.map(d=>SLN[d]).join(', '),p.reg,p.tr])].map(x=>x.map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent=`คัดลอกแล้ว ${r.length} คน`}catch(err){$('copy').textContent='คัดลอกไม่ได้'}
+  setTimeout(()=>$('copy').textContent='คัดลอกรายชื่อ',2200);
+});
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.i)t.replaceWith(t.dataset.i)},true);
+/* ---- live data: Google Sheet (via viewer's connector) -> shared db -> everyone ---- */
+const nn=s=>String(s||'').replace(/\s+/g,'');
+let IMG={},busy=false;const API=(window.CFG&&CFG.SHEET_API)||'';
+function setData(arr){D=arr.map(o=>{const p=Object.assign({},o,{duty:[...(o.duty||[])]});const m=IMG[nn(p.n)];if(m){p.pid=m.id;p.img=m.src}else{delete p.pid;delete p.img}return prep(p)});kpis();render()}
+function st(t,cls){const e=$('syncst');e.textContent=t;e.className=cls||''}
+const tm=ms=>new Date(ms).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function nTh(s){s=String(s||'').replace(/คน|ผู้ติดตาม|\s/g,'');if(!s)return null;const m=s.match(/^([\d,]*\.?\d+)(k|K|หมื่น|แสน|พัน|m|M|ล้าน)?$/);if(!m)return null;const mu={k:1e3,K:1e3,'พัน':1e3,'หมื่น':1e4,'แสน':1e5,m:1e6,M:1e6,'ล้าน':1e6}[m[2]]||1;return Math.round(parseFloat(m[1].replace(/,/g,''))*mu)}
+function urlOf(s,pl){s=String(s||'').trim();if(!s||s==='-'||s==='ไม่มี')return'';if(/^https:\/\//.test(s))return s;if(/^http:\/\//.test(s))return s.replace(/^http:/,'https:');if(/^(www\.)?[\w.-]+\.(com|be|me|co)(\/|$)/.test(s))return'https://'+s;if((pl==='ig'||pl==='tt')&&/^@?[\w.]+$/.test(s)){const h=s.replace(/^@/,'');return pl==='ig'?'https://www.instagram.com/'+h:'https://www.tiktok.com/@'+h}return''}
+const norm=s=>{s=String(s||'').trim();return ['-','ไม่มี','ไม่มีค่ะ'].includes(s)?'':s};
+function slots(s){s=String(s||'').replace(/ช่วง/g,'');if(s.includes('ไม่ลง'))return['none'];const o=[];if(s.includes('15'))o.push('15');if(/16[^,]*เช้า/.test(s)||/16 ธ\.ค\. 69(,|$)/.test(s)||s.includes('15 ธ.ค. 69 - 16'))o.push('16a');if(/16[^,]*เย็น/.test(s))o.push('16p');['17','18','19'].forEach(d=>{if(s.includes(d+' ธ'))o.push(d)});return o}
+function byN(s){s=String(s||'').replace(/\s+/g,'');if(!s)return'ไม่ระบุ';if(s==='ตำรวจ')return'สำนักงานตำรวจแห่งชาติ';s=s.replace(/^พลร\./,'พล.ร.').replace(/^มทบ\.?(\d+)/,'มทบ.$1').replace(/(\S)รอ\./,'$1 รอ.');return s}
+function parseSheet(de,gl,rn){
+  const n=Math.max(de.length,gl.length,rn.length),out=[];
+  for(let i=1;i<n;i++){const a=de[i]||[],b=gl[i]||[],c=rn[i]||[];const r=new Array(45).fill('');
+    a.forEach((v,j)=>r[3+j]=v??'');b.forEach((v,j)=>r[6+j]=v??'');c.forEach((v,j)=>r[17+j]=v??'');
+    const name=String(r[3]).replace(/\s+/g,' ').trim();if(!name)continue;
+    const s={};[['yt',18,19],['tt',21,22],['fb',24,25],['ig',27,28]].forEach(([k,l,cn])=>{const u=urlOf(r[l],k),nv=nTh(r[cn]),raw=norm(r[cn]);if(u||nv!=null||(raw&&String(r[l]).trim()))s[k]={u,n:nv,raw:nv==null?raw:'',h:u?'':norm(r[l])}});
+    out.push({id:out.length+1,n:name,g:r[4]||(/หญิง|^น\.ส\.|^นาง/.test(name)?'หญิง':'ชาย'),pos:norm(r[6]),unit:norm(r[9])||norm(r[7]),dept:norm(r[10]),min:norm(r[11]),aff:norm(r[8])||(norm(r[9])?norm(r[7]):''),by:byN(norm(r[35])),reg:String(r[36]).trim(),tr:String(r[37]).trim(),room:norm(r[38]),want:String(r[29]).trim(),duty:slots(r[39]),stay:String(r[30]).trim(),s})}
+  return out;
+}
+async function sheetPull(){
+  const r=await fetch(API+(API.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw{code:'http'};
+  const j=await r.json();if(!j.de)throw{code:'bad'};return parseSheet(j.de,j.gl,j.rn);
+}
+async function sync(){
+  if(!API||busy)return;busy=true;$('syncbtn').disabled=true;st('กำลังดึงข้อมูลจากชีต…');
+  try{const arr=await sheetPull();if(!arr.length)throw{code:'empty'};const prev=D.length;setData(arr);const add=arr.length-prev;
+    st(`อัปเดตจากชีตแล้ว ${tm(Date.now())} · ${arr.length} คน${add>0?` (เพิ่มใหม่ ${add})`:''}`,'live')}
+  catch(e){st('ดึงข้อมูลจากชีตไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดใหม่','err')}
+  busy=false;$('syncbtn').disabled=false;
+}
+$('syncbtn').addEventListener('click',()=>sync());
+fetch('people.json').then(r=>r.json()).then(async j=>{
+  j.forEach(p=>{if(p.img)IMG[nn(p.n)]={id:p.id,src:p.img}});
+  if(saved.F)F=Object.assign(F,saved.F);if(saved.V)V=Object.assign(V,saved.V);
+  [['q','q'],['fReg','reg'],['fTr','tr'],['fG','g'],['sort','sort']].forEach(([id,k])=>{if(saved[k]!=null)$(id).value=saved[k]});
+  setData(j);
+  if(API){$('syncbtn').hidden=false;sync()}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}).catch(()=>{$('list').innerHTML='<p class="empty">โหลดข้อมูลไม่สำเร็จ</p>'});
+}
+</script>
+</body>
+</html>
