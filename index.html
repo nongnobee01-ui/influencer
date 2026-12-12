@@ -253,9 +253,9 @@ function prep(p){p.tot=PK.reduce((a,k)=>a+(p.s[k]?.n||0),0);if(!p.duty.length)p.
 const ini=n=>{const w=n.replace(/^(\S*\.)+\s*/,'').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/,'').trim();return (w[0]||'?')};
 
 function kpis(){
-  const reach=D.reduce((a,p)=>a+p.tot,0),ch=D.reduce((a,p)=>a+PK.filter(k=>p.s[k]).length,0);
+  const lr=LD.reduce((a,l)=>a+Object.values(l.s||{}).reduce((b,x)=>b+(x.n||0),0),0),lc=LD.reduce((a,l)=>a+Object.keys(l.s||{}).length,0);const reach=D.reduce((a,p)=>a+p.tot,0)+lr,ch=D.reduce((a,p)=>a+PK.filter(k=>p.s[k]).length,0)+lc;
   const big=n=>n>=1e6?(n/1e6).toFixed(1)+'M':short(n);
-  $('kpis').innerHTML=[[big(reach),'ยอดผู้ติดตามรวม',fmt(reach)+' คน'],[fmt(ch),'จำนวนช่องโซเชียล',PK.map(k=>PL[k]+' '+D.filter(p=>p.s[k]).length).join(' · ')]]
+  $('kpis').innerHTML=[[big(reach),'ยอดผู้ติดตามรวม',fmt(reach)+' คน'+(lr?' · รวมแกนนำ '+LD.length+' คน '+big(lr):'')],[fmt(ch),'จำนวนช่องโซเชียล',PK.map(k=>PL[k]+' '+(D.filter(p=>p.s[k]).length+LD.filter(l=>l.s&&l.s[k]).length)).join(' · ')]]
     .map(([v,l,s])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span><small>${esc(s)}</small></div>`).join('');
 }
 
@@ -364,18 +364,18 @@ $('syncbtn').addEventListener('click',()=>sync());
 /* ---- blocks (จัดลงบล็อก) ---- */
 let Z=[],LD=[],DAY='d16a';
 const ZD=[['d12','12 ธ.ค.'],['d16a','16 ธ.ค. เช้า'],['d16p','16 ธ.ค. บ่าย'],['d17','17 ธ.ค.'],['d19','19 ธ.ค.'],['all','ตารางรวม']];
-const BC={'Blk A':'#f2c230','Blk B':'#4cb860','Blk C':'#8a5cc4'},BM={'Blk A':'map-a','Blk B':'map-b','Blk C':'map-c'};
+const BC={'Blk A':'#f2c230','Blk A5':'#e8892b','Blk B':'#4cb860','Blk C':'#8a5cc4'},BM={'Blk A':'map-a','Blk A5':'map-a','Blk B':'map-b','Blk C':'map-c'};
 const bcol=b=>BC[b]||'#9aa4b8';
 // เส้นแนวบล็อกบนแผนผังภาพรวม (สัดส่วนของภาพ 640x605)
-const PATH={'Blk A':[[195,300],[205,370],[220,450],[240,520],[300,515],[395,488]],'Blk B':[[425,298],[440,360],[455,430],[468,505]],'Blk C':[[358,250],[392,180],[412,112],[428,62],[455,75],[440,150],[420,222]]};
+const PATH={'Blk A':[[195,300],[205,370],[220,450],[240,520],[300,515],[395,488]],'Blk A5':[[214,428],[219,462],[224,498]],'Blk B':[[425,298],[440,360],[455,430],[468,505]],'Blk C':[[358,250],[392,180],[412,112],[428,62],[455,75],[440,150],[420,222]]};
 function along(pts,t){const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}let s=t*tot;for(let i=0;i<L.length;i++){if(s<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,s/L[i]):0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}s-=L[i]}return pts[0]}
 const lini=n=>ini(n.replace(/^(ครู|อ\.|เพจ)\s*/,''));
 const lav=l=>l.img?`<img src="photos/lead/L${l.no}.webp" alt="" data-i="${esc(lini(l.n))}">`:esc(lini(l.n));
 const LPK=['tt','fb','ig','yt','th','x'],LPL=Object.assign({},PL,{th:'Threads',x:'X'});
 function lsoc(l){const s=l.s||{};const ks=LPK.filter(k=>s[k]);if(!ks.length)return '<p style="color:var(--mut);margin:0">ยังไม่มีข้อมูลช่องโซเชียล</p>';return ks.map(k=>{const x=s[k];const link=x.u&&/^https:\/\//.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a>`:`<span>${esc(x.h||'')}</span>`;return `<div class="srow"><b>${LPL[k]}</b>${link}<span class="num">${x.n?'~'+fmt(x.n):'–'}</span></div>`}).join('')}
 const ltags=l=>{const s=l.s||{};return LPK.filter(k=>s[k]).map(k=>LPL[k]+(s[k].n?' '+short(s[k].n):'')).join(' · ')};
-function leadPins(){if(!LD.length)return'';const cols=3,x0=525,y0=318,dx=40,dy=44;return `<span class="lgl" style="left:${((x0+dx)/640*100).toFixed(2)}%;top:${((y0-30)/605*100).toFixed(2)}%">แกนนำ · Blk B</span>`+LD.map((l,i)=>{const x=x0+(i%cols)*dx,y=y0+Math.floor(i/cols)*dy;return `<button type="button" class="pin ld" style="left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-l="${l.no}" title="กลุ่มแกนนำ · ${esc(l.n)}">${lav(l)}</button>`}).join('')}
-function leadCard(){if(!LD.length)return'';const gs=[...new Set(LD.map(l=>l.g))];return `<section class="lead"><div class="bh"><h3>กลุ่มแกนนำ</h3><span>${LD.length} คณะ · พิกัด Blk B</span></div><div class="lgrid">${gs.map(g=>`<div><h4>${esc(g)}</h4>${LD.filter(l=>l.g===g).map(l=>`<button type="button" data-l="${l.no}"><span class="av">${lav(l)}</span><span>${esc(l.n)}${ltags(l)?`<small style="display:block;color:var(--mut);font-size:12px">${esc(ltags(l))}</small>`:''}</span></button>`).join('')}</div>`).join('')}</div></section>`}
+function leadPins(){if(!LD.length)return'';const cols=5,x0=24,y0=398,dx=35,dy=38;return `<span class="lgl" style="left:${((x0+dx)/640*100).toFixed(2)}%;top:${((y0-28)/605*100).toFixed(2)}%">แกนนำ · A5</span>`+LD.map((l,i)=>{const x=x0+(i%cols)*dx,y=y0+Math.floor(i/cols)*dy;return `<button type="button" class="pin ld" style="left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-l="${l.no}" title="กลุ่มแกนนำ · ${esc(l.n)}">${lav(l)}</button>`}).join('')}
+function leadCard(){if(!LD.length)return'';const gs=[...new Set(LD.map(l=>l.g))];return `<section class="lead"><div class="bh"><h3>กลุ่มแกนนำ</h3><span>${LD.length} คน · พิกัด A5</span></div><div class="lgrid">${gs.map(g=>`<div><h4>${esc(g)}</h4>${LD.filter(l=>l.g===g).map(l=>`<button type="button" data-l="${l.no}"><span class="av">${lav(l)}</span><span>${esc(l.n)}${ltags(l)?`<small style="display:block;color:var(--mut);font-size:12px">${esc(ltags(l))}</small>`:''}</span></button>`).join('')}</div>`).join('')}</div></section>`}
 function pinsHTML(g){let o=leadPins();for(const[k,list]of g){const P=PATH[k];if(!P)continue;const n=list.length;list.forEach((z,i)=>{const p=rost(z);let[x,y]=along(P,n===1?.5:i/(n-1));if(n>6)x+=(i%2?11:-11);o+=`<button type="button" class="pin" style="--bc:${bcol(k)};left:${(x/640*100).toFixed(2)}%;top:${(y/605*100).toFixed(2)}%" data-z="${z.no}" title="${esc(z.n)} · ${esc(k)}">${zimg(z,p)}</button>`})}return o}
 const rost=z=>z.rn?D.find(p=>nn(p.n)===nn(z.rn)):null;
 const zsrc=(z,p)=>p&&p.img?`photos/${p.pid}.webp`:z.ph?`photos/zone/z${z.no}.webp`:'';
@@ -404,13 +404,13 @@ function setView(){const v=location.hash==='#all'?'all':'blocks';document.body.c
 window.addEventListener('hashchange',setView);setView();
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-day]');if(d){DAY=d.dataset.day;renderBlocks();return}
-  const lb=e.target.closest('[data-l]');if(lb){const l=LD.find(x=>x.no==lb.dataset.l);if(l){$('dbody').innerHTML=`<div class="dh">${l.img?`<img class="dav" src="photos/lead/L${l.no}.webp" alt="">`:`<span class="dini">${esc(lini(l.n))}</span>`}<div><h3>${esc(l.n)}</h3><p>กลุ่มแกนนำ · ${esc(l.g)}</p></div><button class="x" type="button" data-close aria-label="ปิด">✕</button></div><div class="db"><div>${lsoc(l)}</div><dl class="dl"><dt>กลุ่ม</dt><dd>กลุ่มแกนนำ</dd>${l.note?`<dt>หมายเหตุ</dt><dd>${esc(l.note)}</dd>`:''}<dt>สาย</dt><dd>${esc(l.g)}</dd><dt>พิกัด</dt><dd>${esc(l.b)}</dd></dl></div>`;$('dlg').showModal()}return}
+  const lb=e.target.closest('[data-l]');if(lb){const l=LD.find(x=>x.no==lb.dataset.l);if(l){$('dbody').innerHTML=`<div class="dh">${l.img?`<img class="dav" src="photos/lead/L${l.no}.webp" alt="">`:`<span class="dini">${esc(lini(l.n))}</span>`}<div><h3>${esc(l.n)}</h3><p>กลุ่มแกนนำ · ${esc(l.g)}</p></div><button class="x" type="button" data-close aria-label="ปิด">✕</button></div><div class="db"><div>${lsoc(l)}</div><dl class="dl"><dt>กลุ่ม</dt><dd>กลุ่มแกนนำ</dd>${l.note?`<dt>หมายเหตุ</dt><dd>${esc(l.note)}</dd>`:''}<dt>สาย</dt><dd>${esc(l.g)}</dd>${l.tel?`<dt>เบอร์โทร</dt><dd><a href="tel:${esc(l.tel)}">${esc(l.tel)}</a></dd>`:''}<dt>พิกัด</dt><dd>${esc(l.b)}</dd></dl></div>`;$('dlg').showModal()}return}
   const zb=e.target.closest('[data-z]');if(zb){openZ(zb.dataset.z);return}
   const zm=e.target.closest('[data-zoom]');if(zm){$('zoom').querySelector('img').src=zm.dataset.zoom;$('zoom').showModal();return}
   if(e.target.closest('[data-zclose]')||e.target===$('zoom'))$('zoom').close();
 });
 try{const sd=localStorage.getItem('inf-day');if(sd)DAY=sd}catch(e){}
-fetch('leaders.json').then(r=>r.json()).then(j=>{LD=j;if(Z.length&&D.length)renderBlocks()}).catch(()=>{});
+fetch('leaders.json').then(r=>r.json()).then(j=>{LD=j;if(D.length)kpis();if(Z.length&&D.length)renderBlocks()}).catch(()=>{});
 fetch('zone.json').then(r=>r.json()).then(j=>{Z=j;$('nZ').textContent=Z.length+(LD.length?' + แกนนำ '+LD.length:'');if(D.length)renderBlocks()}).catch(()=>{$('bview').innerHTML='<p class="empty">โหลดบัญชีจัดบล็อกไม่สำเร็จ</p>'});
 fetch('people.json').then(r=>r.json()).then(async j=>{
   j.forEach(p=>{if(p.img)IMG[nn(p.n)]={id:p.id,src:p.img}});
