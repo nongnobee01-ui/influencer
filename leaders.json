@@ -235,11 +235,15 @@
   "g": "Siam connect",
   "b": "A5",
   "tel": "0804692456",
-  "note": "ทีมงานเพจ ฤา (Lue History) · Facebook ชื่อ Nalinruth Kul (Nalinrath Tor)",
+  "note": "ทีมงานเพจ ฤา (Lue History) · Producer & Copy Writer · Facebook ชื่อ Nalinruth Kul (Nalinrath Tor)",
   "s": {
    "fb": {
     "u": "https://www.facebook.com/profile.php?id=61593688875830",
     "n": 11000
+   },
+   "tt": {
+    "u": "https://www.tiktok.com/@nalinrath_tor",
+    "n": 87100
    }
   }
  },
@@ -259,11 +263,17 @@
  },
  {
   "no": 16,
-  "n": "เพ็ญภาวีร์ เจริญชัยนาม",
+  "n": "ตูญ เพ็ญภาวีร์ เจริญชัยนาม",
   "g": "อินฟลูเพิ่มเติม",
   "b": "A5",
   "tel": "0969149363",
-  "s": {}
+  "s": {
+   "fb": {
+    "u": "https://www.facebook.com/lady.bronze.7",
+    "n": 894
+   }
+  },
+  "note": "Facebook ชื่อ Phenparwee Ladybronze Charernchainarm (ตูญ) · Director ที่ Bonny and Lady Petch"
  },
  {
   "no": 17,
