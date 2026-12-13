@@ -341,5 +341,126 @@
   "tel": "0971248369",
   "s": {},
   "age": 36
+ },
+ {
+  "no": 20,
+  "n": "พีท ณภัทร ศรีพิพัฒนะกุล",
+  "g": "Mister Global Thailand 2026",
+  "b": "A5",
+  "age": 21,
+  "tel": "0957015656",
+  "note": "ผู้เข้าประกวด Mister Global Thailand 2026 (MRGT14) · เข้ารอบ Top 6",
+  "kin": {
+   "n": "สุนันท์ ศรีพิพัฒนะกุล",
+   "tel": "0814566582"
+  },
+  "s": {}
+ },
+ {
+  "no": 21,
+  "n": "จีน ฤชาทร กิตติพรพานิช",
+  "g": "นางสาวไทย 2569",
+  "b": "A5",
+  "age": 25,
+  "tel": "0823994455",
+  "note": "รองนางสาวไทย อันดับ 1 ปี 2569 (นางสาวไทย นครสวรรค์)",
+  "kin": {
+   "n": "กนกกร กิตติพรพานิช",
+   "tel": "0994564569"
+  },
+  "s": {}
+ },
+ {
+  "no": 22,
+  "n": "ราชา ราชัน รุ่งไพรพนา",
+  "g": "Mister Global Thailand 2026",
+  "b": "A5",
+  "age": 22,
+  "tel": "0972952081",
+  "note": "Mister Global Thailand 2026 · Mister Chiang Mai 2026",
+  "kin": {
+   "n": "พลวัต เขียวรัมร์",
+   "tel": "0969593411"
+  },
+  "s": {
+   "fb": {
+    "u": "https://www.facebook.com/rachan.rungprai",
+    "n": 20000
+   }
+  }
+ },
+ {
+  "no": 23,
+  "n": "น้ำผึ้ง กานต์ธีรา เตชะภัทรธนากุล",
+  "g": "Miss World Thailand 2026",
+  "b": "A5",
+  "age": 26,
+  "tel": "0968699269",
+  "note": "Miss World Thailand 2026 · นางสาวเชียงใหม่ 2569",
+  "kin": {
+   "n": "นัสริน ใสยิด",
+   "tel": "0952762767"
+  },
+  "s": {
+   "fb": {
+    "u": "https://www.facebook.com/kanteera.tech",
+    "n": 14000
+   }
+  }
+ },
+ {
+  "no": 24,
+  "n": "มาลัย มาลัยกะ คาร (Malaika Khan)",
+  "g": "Miss World Thailand 2026",
+  "b": "A5",
+  "age": 23,
+  "tel": "0612940116",
+  "note": "รอง Miss World Thailand 2026 อันดับ 1 · Miss Cosmo Thailand 2026",
+  "kin": {
+   "n": "พลวัต เขียวรัมร์",
+   "tel": "0969593411"
+  },
+  "s": {
+   "fb": {
+    "u": "https://www.facebook.com/malai.thammawong",
+    "n": 41000
+   }
+  }
+ },
+ {
+  "no": 25,
+  "n": "จีโน่ ปภังกร ติวารี",
+  "g": "Mister Global Thailand 2026",
+  "b": "A5",
+  "age": 21,
+  "tel": "0816396639",
+  "note": "รอง Mister Global Thailand 2026 อันดับ 1",
+  "kin": {
+   "n": "พลวัต เขียวรัมร์",
+   "tel": "0969593411"
+  },
+  "s": {
+   "fb": {
+    "u": "https://www.facebook.com/profile.php?id=61579617911546"
+   }
+  }
+ },
+ {
+  "no": 26,
+  "n": "ต๊อด ชวิน เหมชะญาติ",
+  "g": "Mister Global Thailand 2026",
+  "b": "A5",
+  "age": 19,
+  "tel": "0824421989",
+  "note": "ผู้เข้าประกวด Mister Global Thailand 2026 (MRGT29)",
+  "kin": {
+   "n": "ณัฐรวิภัทร ผุดผ่องพรรณ",
+   "tel": "0629473565"
+  },
+  "s": {
+   "fb": {
+    "u": "https://www.facebook.com/chawin.hamchayard"
+   }
+  }
  }
 ]
