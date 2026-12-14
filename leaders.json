@@ -11,7 +11,8 @@
     "n": 51400
    },
    "fb": {
-    "u": "https://www.facebook.com/surat.jongda"
+    "u": "https://www.facebook.com/surat.jongda",
+    "n": 46000
    }
   },
   "note": "มีเพจคณะ \"หุ่นหลวง คณะไก่แก้ว\" ด้วย"
@@ -122,7 +123,8 @@
     "n": 70000
    },
    "x": {
-    "u": "https://x.com/chayuthn"
+    "u": "https://x.com/chayuthn",
+    "n": 3328
    }
   },
   "note": "เป็นหนึ่งในแอดมินเพจ กองทัพบก ทันกระแส"
@@ -349,12 +351,18 @@
   "b": "A5",
   "age": 21,
   "tel": "0957015656",
-  "note": "ผู้เข้าประกวด Mister Global Thailand 2026 (MRGT14) · เข้ารอบ Top 6",
+  "note": "รองอันดับ 5 Mister Global Thailand 2026 (MRGT14) · Actor",
   "kin": {
    "n": "สุนันท์ ศรีพิพัฒนะกุล",
    "tel": "0814566582"
   },
-  "s": {}
+  "s": {
+   "ig": {
+    "u": "https://www.instagram.com/pete.naphut/",
+    "n": 7759
+   }
+  },
+  "img": 1
  },
  {
   "no": 21,
@@ -444,6 +452,10 @@
    "tt": {
     "u": "https://www.tiktok.com/@malai_ismalai",
     "n": 269700
+   },
+   "ig": {
+    "u": "https://www.instagram.com/malai_malaikakh/",
+    "n": 191000
    }
   },
   "img": 1
@@ -480,10 +492,12 @@
   },
   "s": {
    "fb": {
-    "u": "https://www.facebook.com/chawin.hamchayard"
+    "u": "https://www.facebook.com/chawin.hamchayard",
+    "n": 251
    },
    "ig": {
-    "u": "https://www.instagram.com/tod.chawin/"
+    "u": "https://www.instagram.com/tod.chawin/",
+    "n": 1746
    }
   },
   "img": 1
