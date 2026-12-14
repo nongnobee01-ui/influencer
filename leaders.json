@@ -363,12 +363,18 @@
   "b": "A5",
   "age": 25,
   "tel": "0823994455",
-  "note": "รองนางสาวไทย อันดับ 1 ปี 2569 (นางสาวไทย นครสวรรค์)",
+  "note": "รองนางสาวไทย อันดับ 1 ปี 2569 (นางสาวไทย นครสวรรค์) · The Face Thailand SS7",
   "kin": {
    "n": "กนกกร กิตติพรพานิช",
    "tel": "0994564569"
   },
-  "s": {}
+  "s": {
+   "ig": {
+    "u": "https://www.instagram.com/chinoowa/",
+    "n": 13500
+   }
+  },
+  "img": 1
  },
  {
   "no": 22,
@@ -391,7 +397,8 @@
     "u": "https://www.tiktok.com/@rachan_rpn",
     "n": 122800
    }
-  }
+  },
+  "img": 1
  },
  {
   "no": 23,
@@ -414,7 +421,8 @@
     "u": "https://www.tiktok.com/@npxkantee",
     "n": 41100
    }
-  }
+  },
+  "img": 1
  },
  {
   "no": 24,
@@ -437,7 +445,8 @@
     "u": "https://www.tiktok.com/@malai_ismalai",
     "n": 269700
    }
-  }
+  },
+  "img": 1
  },
  {
   "no": 25,
@@ -472,7 +481,11 @@
   "s": {
    "fb": {
     "u": "https://www.facebook.com/chawin.hamchayard"
+   },
+   "ig": {
+    "u": "https://www.instagram.com/tod.chawin/"
    }
-  }
+  },
+  "img": 1
  }
 ]
